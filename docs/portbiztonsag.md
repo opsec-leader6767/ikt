@@ -49,7 +49,7 @@ Felismerés: a link piros, a `show interfaces fa0/2` első sora *down, line prot
 
 Valós kapcsolón automatikus helyreállítás is beállítható (`errdisable recovery cause psecure-violation`).
 
-## A sértő laptop MAC-címe (11. feladathoz)
+## A sértő laptop MAC-címe (#22-höz)
 
 Last Source Address: ____ (átadva opsec-leader6767-nek, dátum: ____)
 

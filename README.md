@@ -19,7 +19,7 @@ Kis-közepes vállalati hálózat tervezése és megvalósítása IPv4 és IPv6 
 |---|---|
 | [opsec-leader6767](https://github.com/opsec-leader6767) | projektvezető |
 | [peti709](https://github.com/peti709) | a #18 és a #19 dokumentálása, további szerep: kitöltendő |
-| [Balint2010](https://github.com/Balint2010) | kitöltendő |
+| [Balint2010](https://github.com/Balint2010) | adatbázis (#21, #22) |
 
 ## Feladatok
 
@@ -61,6 +61,9 @@ A követelmények és a feladatok kapcsolata: [docs/kovetelmenyek.md](docs/kovet
 | [docs/portbiztonsag.md](docs/portbiztonsag.md) | a portsértési módok bemutatása (sablon) | #19 |
 | [docs/teszt-jegyzokonyv.md](docs/teszt-jegyzokonyv.md) | ping, tracert, SSH és konfiguráció-ellenőrzések (sablon) | #20 |
 | [docs/hibanaplo.md](docs/hibanaplo.md) | az építés közben előfordult hibák (sablon) | #20 |
+| [adatbazis/tablaterv.md](adatbazis/tablaterv.md) | az `eszkozok` tábla terve, futtatás, a MAC-címek kitöltése | #21 |
+| [adatbazis/letrehozas.sql](adatbazis/letrehozas.sql), [adatbazis/adatok.sql](adatbazis/adatok.sql) | a tábla létrehozása és feltöltése (MySQL, MariaDB) | #21 |
+| [adatbazis/lekerdezesek.md](adatbazis/lekerdezesek.md), [adatbazis/lekerdezesek.sql](adatbazis/lekerdezesek.sql) | lekérdezések és módosítások, az elvárt eredményekkel | #22 |
 
 A szövegfájlok Windows-os sorvégekkel (CRLF) készülnek, hogy a Jegyzettömb is jól mutassa őket. A `.gitattributes` miatt a git ezeket nem alakítja át.
 
