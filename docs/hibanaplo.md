@@ -21,7 +21,7 @@ Csak az építés közben ténylegesen előfordult hibák kerülnek ide, legalá
 | `show interfaces trunk` | trönk portok, natív VLAN, engedett VLAN-ok |
 | `show port-security interface fa0/x` | a portbiztonság állapota, a sértések száma, az utolsó forrás MAC-cím |
 | `show mac address-table` | melyik MAC-cím melyik porton és VLAN-ban látszik |
-| `show controllers serial 0/0/0` | DCE vagy DTE oldal, órajel |
+| `show controllers serial 0/3/0` | DCE vagy DTE oldal, órajel |
 | `show ip route`, `show ipv6 route` | az irányítótábla: honnan és merre ismeri a hálózatokat |
 | `show ip dhcp binding`, `show ip dhcp pool` | melyik PC melyik címet kapta a DHCP-től, mennyi szabad cím maradt |
 | `show ip protocols` | a futó irányító protokollok, hálózatok, passzív interfészek |
