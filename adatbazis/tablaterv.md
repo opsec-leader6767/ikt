@@ -4,50 +4,60 @@ Egytáblás adatbázis a hálózat végpontjairól és felhasználóiról: melyi
 
 ## Adatbázis-kezelő és fájlok
 
-- **Adatbázis-kezelő:** MySQL 8.0.16 vagy újabb, illetve MariaDB 10.3 vagy újabb (például az XAMPP-ban lévő MariaDB, phpMyAdmin-nal). A régebbi MySQL 5.7 elfogadja a CHECK megszorításokat, de nem ellenőrzi őket.
-- **Adatbázis:** `ikt05`, karakterkészlet `utf8mb4`, rendezés `utf8mb4_hungarian_ci` (ékezetes nevek, magyar ABC szerinti rendezés, a kis- és nagybetű nem számít).
+- **Adatbázis-kezelő:** SQLite, a megnyitáshoz és a futtatáshoz **DB Browser for SQLite** (minden iskolai gépen megvan).
+- **Adatbázisfájl:** `ikt05.db` (egyetlen fájl, nincs szerver, nem kell telepíteni semmit).
 - **Tábla:** `eszkozok`
 
 | Fájl | Mit csinál | Issue |
 |---|---|---|
-| `letrehozas.sql` | létrehozza az `ikt05` adatbázist és az `eszkozok` táblát (újrafuttatható: a régi táblát törli) | #21 |
+| `ikt05.db` | a kész adatbázis: a `letrehozas.sql` és az `adatok.sql` lefuttatásával készült | #21 |
+| `letrehozas.sql` | létrehozza az `eszkozok` táblát (újrafuttatható: a régi táblát törli) | #21 |
 | `adatok.sql` | feltölti a táblát a 10 végponttal (újrafuttatható: előbb kiüríti a táblát) | #21 |
 | `lekerdezesek.sql` | lekérdezések és módosítások, magyarázat: [lekerdezesek.md](lekerdezesek.md) | #22 |
 
-## Futtatás
+## Futtatás DB Browser for SQLite-ban
 
-Mindig ebben a sorrendben: `letrehozas.sql`, `adatok.sql`, `lekerdezesek.sql`.
+**A kész adatbázis megnyitása:** **Open Database** (Adatbázis megnyitása), `ikt05.db`, majd a **Browse Data** (Adatok böngészése) fülön az `eszkozok` tábla.
 
-- **phpMyAdmin (XAMPP):** az XAMPP Control Panelen Start az Apache és a MySQL mellett, a böngészőben `http://localhost/phpmyadmin`, **Importálás** fül, **Fájl kiválasztása**, a fájl, majd **Importálás** (vagy **Indítás**). Fájlonként ismételni.
-- **MySQL Workbench:** File, Open SQL Script, majd a villám ikon (Execute).
-- **Parancssor:** `mysql -u root -p < letrehozas.sql`, utána ugyanígy a másik kettő.
+**Az adatbázis elkészítése a scriptekből:**
 
-A fájlok elején álló `SET NAMES utf8mb4 COLLATE utf8mb4_hungarian_ci;` sor kell: e nélkül a MAC-cím szerinti keresés (`@serto_mac`) „Illegal mix of collations” hibát ad, mert a változó más rendezést kapna, mint a tábla.
+1. **New Database** (Új adatbázis), mentés `ikt05.db` néven. A felugró táblaszerkesztő ablakot zárd be (**Cancel**), a táblát a script hozza létre.
+2. **Execute SQL** (SQL végrehajtása) fül, **Open SQL file** (mappa ikon), `letrehozas.sql`, majd futtatás: **F5** (vagy **Ctrl+Return**, vagy a lejátszás gomb).
+3. Ugyanígy az `adatok.sql`.
+4. **Write Changes** (Változások írása, **Ctrl+S**): enélkül a változások nem kerülnek a fájlba.
+5. A `lekerdezesek.sql`-t is így lehet megnyitni. Ha nincs semmi kijelölve, az **F5** az összes utasítást lefuttatja, és csak az utolsó eredményét mutatja; ha egy utasítást kijelölsz, az **F5** csak azt futtatja.
+
+A módosítások (INSERT, UPDATE, DELETE) a **Write Changes**-ig csak ideiglenesek: a **Revert Changes** (Változások elvetése) visszavonja őket.
+
+Parancssorból ugyanez: `sqlite3 ikt05.db ".read letrehozas.sql" ".read adatok.sql"`
 
 ## Az `eszkozok` tábla
 
 | Oszlop | Típus | Lehet üres? | Kulcs, megszorítás | Leírás | Példa |
 |---|---|---|---|---|---|
-| `id` | INT UNSIGNED, AUTO_INCREMENT | nem | elsődleges kulcs (`pk_eszkozok`) | azonosító, az adatbázis-kezelő osztja ki | 1 |
+| `id` | INTEGER | nem | elsődleges kulcs (PRIMARY KEY) | azonosító, az SQLite magától számozza | 1 |
 | `nev` | VARCHAR(20) | nem | egyedi (`uq_eszkozok_nev`) | az eszköz neve, a Packet Tracer Display Name-je | PC1 |
 | `tipus` | VARCHAR(10) | nem | csak `pc`, `szerver` vagy `laptop` (`ck_eszkozok_tipus`) | az eszköz típusa | pc |
 | `felhasznalo` | VARCHAR(60) | igen | | a felhasználó neve; a szervernél és az illetéktelen laptopoknál üres | Kovács Anna |
-| `vlan` | SMALLINT UNSIGNED | igen | 1 és 4094 között (`ck_eszkozok_vlan`) | a VLAN száma; SRV1 a szerver LAN-ban van, ott nincs VLAN | 10 |
+| `vlan` | INTEGER | igen | 1 és 4094 között (`ck_eszkozok_vlan`) | a VLAN száma; SRV1 a szerver LAN-ban van, ott nincs VLAN | 10 |
 | `cimzes` | VARCHAR(8) | nem | csak `DHCP` vagy `statikus` (`ck_eszkozok_cimzes`) | a címzés módja | DHCP |
 | `ipv4` | VARCHAR(15) | nem | egyedi (`uq_eszkozok_ipv4`) | IPv4 cím pontozott alakban (legfeljebb 15 karakter) | 192.168.10.10 |
 | `ipv6` | VARCHAR(39) | igen | | IPv6 cím; a teljesen kiírt alak is elfér (8 × 4 jegy + 7 kettőspont = 39) | 2001:db8:acad:10:200:ff:fe00:1 |
-| `mac` | CHAR(14) | nem | egyedi (`uq_eszkozok_mac`), alakja `xxxx.xxxx.xxxx` hexadecimális jegyekkel (`ck_eszkozok_mac`) | MAC-cím a Cisco és a Packet Tracer alakjában, mindig 14 karakter | 0001.C7A4.1C01 |
+| `mac` | CHAR(14), COLLATE NOCASE | nem | egyedi (`uq_eszkozok_mac`); pontosan 14 karakter, `xxxx.xxxx.xxxx` alakban hexadecimális jegyekkel (`ck_eszkozok_mac`) | MAC-cím a Cisco és a Packet Tracer alakjában | 0001.C7A4.1C01 |
 | `csatlakozik` | VARCHAR(10) | igen | | melyik hálózati eszközre csatlakozik | S1 |
 | `port` | VARCHAR(20) | igen | | annak az eszköznek a portja | Fa0/1 |
-| `engedelyezett` | BOOLEAN (TINYINT(1)) | nem | alapérték: TRUE | engedélyezett eszköz-e a portbiztonság szerint (1 = igen, 0 = nem) | 1 |
+| `engedelyezett` | INTEGER | nem | csak 0 vagy 1 (`ck_eszkozok_engedelyezett`), alapérték: 1 | engedélyezett eszköz-e a portbiztonság szerint (1 = igen, 0 = nem) | 1 |
 
 ### Miért így?
 
-- **Elsődleges kulcs:** a mesterséges `id`. A név is egyedi, de egy eszköz átnevezhető, az `id` viszont soha nem változik.
+- **Elsődleges kulcs:** a mesterséges `id`. A név is egyedi, de egy eszköz átnevezhető, az `id` viszont soha nem változik. Az SQLite-ban az `INTEGER PRIMARY KEY` oszlop magától kap értéket: beszúráskor nem kell megadni.
 - **Egyedi oszlopok:** két eszköznek nem lehet ugyanaz a neve, IPv4 címe vagy MAC-címe. A MAC-cím egyedisége miatt ad a MAC szerinti keresés pontosan egy eszközt.
-- **Szöveges címek:** az IP- és a MAC-címek szövegként vannak tárolva, mert így olvashatók és a Packet Tracerből változtatás nélkül bemásolhatók. A MAC-cím mindig 14 karakter, ezért CHAR, a többi változó hosszú, ezért VARCHAR.
+- **COLLATE NOCASE a MAC-címen:** a kis- és nagybetű nem számít, így a `0001.c7a4.1c01` ugyanaz, mint a `0001.C7A4.1C01`: a keresés így is megtalálja, és ugyanaz a cím kétszer sem kerülhet be.
+- **Szöveges címek:** az IP- és a MAC-címek szövegként vannak tárolva, mert így olvashatók és a Packet Tracerből változtatás nélkül bemásolhatók.
+- **A hosszak:** az SQLite a `VARCHAR(n)` hosszát nem ellenőrzi, ott csak leírás. A MAC-címnél ezért külön szabály (CHECK) ellenőrzi, hogy pontosan 14 karakter és jó alakú legyen.
+- **Logikai érték:** az SQLite-ban nincs külön logikai típus, ezért az `engedelyezett` egész szám, amely csak 0 vagy 1 lehet.
 - **Üres (NULL) értékek:** csak ott, ahol az adat valóban nem létezik: a szervernek nincs VLAN-ja és felhasználója, a laptopoknak nincs IPv6 címe, az illetéktelen laptopok gazdája ismeretlen.
-- **CHECK megszorítások:** az adatbázis-kezelő nem enged hibás adatot a táblába. Kipróbálva: a `00:11:22:33:44:55` alakú MAC-cím, a `nyomtato` típus, az 5000-es VLAN, egy már meglévő MAC-cím vagy név beszúrása hibával leáll.
+- **CHECK megszorítások:** az adatbázis-kezelő nem enged hibás adatot a táblába. Kipróbálva: a `00:11:22:33:44:55` alakú, a végén `:10`-et tartalmazó vagy kötőjeles MAC-cím, a `nyomtato` típus, az 5000-es VLAN, a 2-es `engedelyezett` érték, egy már meglévő MAC-cím (kisbetűvel is) vagy név beszúrása hibával leáll.
 
 ## Az adatok (`adatok.sql`)
 
@@ -72,8 +82,8 @@ Az `adatok.sql` MAC-címei (`0000.0000.0001` és társai) és a PC-k IPv6 címei
 
 1. PC-n, laptopon és SRV1-en: **Desktop** fül, **Command Prompt**, `ipconfig /all`. A **Physical Address** a MAC-cím (pl. `0001.C7A4.1C01`), az **IPv6 Address** a SLAAC-kal kapott cím.
 2. Ellenőrzés a kapcsolón: `show mac address-table` (a MAC-cím és a port egyezzen).
-3. Az `adatok.sql` megfelelő sorában a helykitöltőt kicserélni, majd a `letrehozas.sql`-t és az `adatok.sql`-t újra lefuttatni.
+3. Az `adatok.sql` megfelelő sorában a helykitöltőt kicserélni, majd a `letrehozas.sql`-t és az `adatok.sql`-t újra lefuttatni az `ikt05.db`-n, és **Write Changes**.
 
 A PC-k IPv6 címének vége a MAC-címből készül (EUI-64), ezért a MAC cseréjekor az IPv6 címet is cserélni kell. Példa: a `0001.C7A4.1C01` MAC-címből a középre illesztett `FFFE` és az első bájt 7. bitjének megfordítása (`00` helyett `02`) után `0201:C7FF:FEA4:1C01` lesz, így a VLAN 10-ben a cím `2001:db8:acad:10:201:c7ff:fea4:1c01`.
 
-A `lekerdezesek.sql` elején a `@serto_mac` értékét is át kell írni a #19-ben felírt Last Source Address-re.
+A `lekerdezesek.sql`-ben a sértő MAC-cím (`0000.0000.0052`) három helyen szerepel: mindhárom helyre a #19-ben felírt Last Source Address kerül.

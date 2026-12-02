@@ -4,15 +4,13 @@
 -- Előtte: letrehozas.sql és adatok.sql. Az utasítások sorban futnak.
 -- A módosítások (7-9.) után az eredeti adatok az adatok.sql újbóli
 -- futtatásával állnak vissza.
+--
+-- A sértő MAC-cím (0000.0000.0052) három helyen szerepel: a 3. és a 9.
+-- utasításban és a legutolsó ellenőrzésben. Mindhárom helyre a #19
+-- portbiztonsági bemutatóban felírt Last Source Address kerül. A
+-- "show port-security interface fa0/2" így írja: 0001.C7A4.1C01:10
+-- (a végén a VLAN száma), ide csak a MAC kell, a :10 nélkül.
 -- =====================================================================
-SET NAMES utf8mb4 COLLATE utf8mb4_hungarian_ci;
-USE ikt05;
-
--- A #19 portbiztonsági bemutatóban felírt Last Source Address: a sértő
--- laptop MAC-címe. A "show port-security interface fa0/2" így írja:
--- 0001.C7A4.1C01:10 (a végén a VLAN száma). Ide csak a MAC kell, a :10 nélkül.
--- A 3. és a 9. utasítás ezt használja, ezért velük együtt kell lefuttatni.
-SET @serto_mac = '0000.0000.0052';
 
 -- 1. Az összes eszköz VLAN, azon belül név szerint rendezve
 --    (a VLAN nélküli SRV1 kerül előre).
@@ -29,7 +27,7 @@ ORDER BY nev;
 -- 3. Keresés MAC-cím alapján: kié a portsértést okozó MAC-cím?
 SELECT nev, felhasznalo, ipv4, csatlakozik, port, engedelyezett
 FROM eszkozok
-WHERE mac = @serto_mac;
+WHERE mac = '0000.0000.0052';
 
 -- 4. Eszközök száma VLAN-onként.
 SELECT vlan, COUNT(*) AS eszkozok_szama
@@ -40,7 +38,7 @@ ORDER BY vlan;
 -- 5. Az illetéktelen (nem engedélyezett) eszközök.
 SELECT nev, ipv4, mac, csatlakozik, port
 FROM eszkozok
-WHERE engedelyezett = FALSE;
+WHERE engedelyezett = 0;
 
 -- 6. Melyik kapcsolóra (routerre) hány végpont csatlakozik.
 SELECT csatlakozik, COUNT(*) AS vegpontok_szama
@@ -72,9 +70,10 @@ WHERE nev = 'PC7';
 
 -- 9. DELETE: a sértő (illetéktelen) laptop törlése a MAC-címe alapján.
 DELETE FROM eszkozok
-WHERE mac = @serto_mac;
+WHERE mac = '0000.0000.0052';
 
 -- Ellenőrzés: a sértő MAC-cím már nincs a táblában (0), összesen 10 sor
 -- maradt (10 + PC7 - a törölt laptop).
-SELECT COUNT(*) AS serto_mac_talalat FROM eszkozok WHERE mac = @serto_mac;
-SELECT COUNT(*) AS sorok_szama FROM eszkozok;
+SELECT
+  (SELECT COUNT(*) FROM eszkozok WHERE mac = '0000.0000.0052') AS serto_mac_talalat,
+  (SELECT COUNT(*) FROM eszkozok) AS sorok_szama;

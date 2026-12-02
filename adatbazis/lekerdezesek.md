@@ -1,16 +1,12 @@
 ﻿# Adatbázis: lekérdezések és módosítások (05. Projekt, #22)
 
-A [lekerdezesek.sql](lekerdezesek.sql) utasításai az `eszkozok` táblán (szerkezete: [tablaterv.md](tablaterv.md)). Előtte a `letrehozas.sql`-t és az `adatok.sql`-t kell lefuttatni. A lenti eredmények a jelenlegi `adatok.sql`-lel, MariaDB 10.11-en, lefuttatva készültek. A valós MAC-címek beírása után csak a `mac` oszlop értékei változnak.
+A [lekerdezesek.sql](lekerdezesek.sql) utasításai az `eszkozok` táblán (szerkezete: [tablaterv.md](tablaterv.md)). Előtte a `letrehozas.sql`-t és az `adatok.sql`-t kell lefuttatni, vagy megnyitni a kész `ikt05.db`-t. A lenti eredmények a jelenlegi `adatok.sql`-lel, SQLite-ban lefuttatva készültek. A valós MAC-címek beírása után csak a `mac` oszlop értékei változnak.
 
-## Előkészítés: a sértő MAC-cím
+**Futtatás DB Browser for SQLite-ban:** **Execute SQL** fül, **Open SQL file**: `lekerdezesek.sql`. Jelöld ki egérrel az egyik utasítást, és nyomj **F5**-öt: csak a kijelölt rész fut le, alul megjelenik az eredménye. Kijelölés nélkül az összes utasítás lefut, de csak az utolsó eredménye látszik.
 
-```sql
-SET @serto_mac = '0000.0000.0052';
-```
+## A sértő MAC-cím
 
-Ide kerül a #19 portbiztonsági bemutatóban felírt **Last Source Address**, vagyis a sértő laptop MAC-címe. A `show port-security interface fa0/2` így írja ki: `0001.C7A4.1C01:10`. A végén a `:10` a VLAN száma, ez nem kell. A 3. és a 9. utasítás ezt a változót használja.
-
-A változó csak abban a kapcsolatban él, amelyikben beállították: phpMyAdmin SQL fülén a `SET` sort a lekérdezéssel együtt kell lefuttatni (egy mezőbe másolva), vagy a `@serto_mac` helyére közvetlenül a MAC-címet kell írni.
+A `0000.0000.0052` három helyen szerepel a fájlban: a 3. és a 9. utasításban és a legutolsó ellenőrzésben. Mindhárom helyre a #19 portbiztonsági bemutatóban felírt **Last Source Address** kerül, vagyis a sértő laptop MAC-címe. A `show port-security interface fa0/2` így írja ki: `0001.C7A4.1C01:10`. A végén a `:10` a VLAN száma, ez nem kell. A cseréhez a legegyszerűbb a Jegyzettömb **Csere** funkciója (**Ctrl+H**, **Az összes cseréje**).
 
 ## Lekérdezések
 
@@ -59,10 +55,10 @@ ORDER BY nev;
 ```sql
 SELECT nev, felhasznalo, ipv4, csatlakozik, port, engedelyezett
 FROM eszkozok
-WHERE mac = @serto_mac;
+WHERE mac = '0000.0000.0052';
 ```
 
-Mivel a `mac` oszlop egyedi, legfeljebb egy sort ad. A `utf8mb4_hungarian_ci` rendezés miatt a kis- és nagybetű nem számít (`0001.c7a4.1c01` = `0001.C7A4.1C01`).
+Mivel a `mac` oszlop egyedi, legfeljebb egy sort ad. A `COLLATE NOCASE` miatt a kis- és nagybetű nem számít (`0001.c7a4.1c01` = `0001.C7A4.1C01`).
 
 | nev | felhasznalo | ipv4 | csatlakozik | port | engedelyezett |
 |---|---|---|---|---|---|
@@ -91,7 +87,7 @@ A `GROUP BY vlan` VLAN-onként egy csoportba vonja a sorokat, a `COUNT(*)` megsz
 ```sql
 SELECT nev, ipv4, mac, csatlakozik, port
 FROM eszkozok
-WHERE engedelyezett = FALSE;
+WHERE engedelyezett = 0;
 ```
 
 | nev | ipv4 | mac | csatlakozik | port |
@@ -124,7 +120,7 @@ INSERT INTO eszkozok (nev, tipus, felhasznalo, vlan, cimzes, ipv4, ipv6, mac, cs
 VALUES ('PC7', 'pc', 'Fehér Dávid', 20, 'DHCP', '192.168.10.72', NULL, '0000.0000.0008', 'S2', 'Fa0/12');
 ```
 
-A `192.168.10.72` a VLAN 20 DHCP-készletének következő szabad címe: a .65-.69 ki van zárva, a .70 és a .71 foglalt (PC2, PC4). Az `id` oszlopot nem kell megadni, az AUTO_INCREMENT osztja ki, az `engedelyezett` az alapértékét (TRUE) kapja. Ellenőrzés:
+A `192.168.10.72` a VLAN 20 DHCP-készletének következő szabad címe: a .65-.69 ki van zárva, a .70 és a .71 foglalt (PC2, PC4). Az `id` oszlopot nem kell megadni, az SQLite magától számozza, az `engedelyezett` az alapértékét (1) kapja. Ellenőrzés:
 
 | nev | felhasznalo | vlan | ipv4 | csatlakozik | port |
 |---|---|---|---|---|---|
@@ -148,21 +144,16 @@ Más VLAN más alhálózat, ezért a cím is változik: a `192.168.10.12` a VLAN
 
 ```sql
 DELETE FROM eszkozok
-WHERE mac = @serto_mac;
+WHERE mac = '0000.0000.0052';
 ```
 
 Ellenőrzés: a sértő MAC-címre már nincs találat, és 10 sor maradt (10 + PC7 - a törölt laptop).
 
-| serto_mac_talalat |
-|---|
-| 0 |
-
-| sorok_szama |
-|---|
-| 10 |
+| serto_mac_talalat | sorok_szama |
+|---|---|
+| 0 | 10 |
 
 ## Megjegyzések
 
-- **Visszaállítás:** a módosítások után az eredeti 10 sor az `adatok.sql` újbóli futtatásával áll vissza.
-- **MySQL Workbench, Safe Updates:** a Workbench alapból nem enged kulcs nélküli `WHERE`-rel UPDATE-et és DELETE-et (Error Code 1175). Itt mindkettő egyedi kulcsra szűr (`nev`, `mac`), ezért ez a beállítás mellett is lefut (kipróbálva).
+- **Visszaállítás:** DB Browserben a módosítások a **Write Changes**-ig ideiglenesek, a **Revert Changes** visszavonja őket. Ha már mentetted őket, az `adatok.sql` újbóli futtatása visszaállítja az eredeti 10 sort.
 - **Képernyőképek (#22):** minden lekérdezés eredményéről a `docs/kepek/` mappába, például `sql-1-vlan-szerint.png` ... `sql-9-delete.png` néven.

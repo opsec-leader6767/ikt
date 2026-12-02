@@ -62,7 +62,8 @@ A követelmények és a feladatok kapcsolata: [docs/kovetelmenyek.md](docs/kovet
 | [docs/teszt-jegyzokonyv.md](docs/teszt-jegyzokonyv.md) | ping, tracert, SSH és konfiguráció-ellenőrzések (sablon) | #20 |
 | [docs/hibanaplo.md](docs/hibanaplo.md) | az építés közben előfordult hibák (sablon) | #20 |
 | [adatbazis/tablaterv.md](adatbazis/tablaterv.md) | az `eszkozok` tábla terve, futtatás, a MAC-címek kitöltése | #21 |
-| [adatbazis/letrehozas.sql](adatbazis/letrehozas.sql), [adatbazis/adatok.sql](adatbazis/adatok.sql) | a tábla létrehozása és feltöltése (MySQL, MariaDB) | #21 |
+| [adatbazis/letrehozas.sql](adatbazis/letrehozas.sql), [adatbazis/adatok.sql](adatbazis/adatok.sql) | a tábla létrehozása és feltöltése (SQLite) | #21 |
+| [adatbazis/ikt05.db](adatbazis/ikt05.db) | a kész SQLite adatbázis, DB Browser for SQLite-tal nyitható meg | #21 |
 | [adatbazis/lekerdezesek.md](adatbazis/lekerdezesek.md), [adatbazis/lekerdezesek.sql](adatbazis/lekerdezesek.sql) | lekérdezések és módosítások, az elvárt eredményekkel | #22 |
 
 A szövegfájlok Windows-os sorvégekkel (CRLF) készülnek, hogy a Jegyzettömb is jól mutassa őket. A `.gitattributes` miatt a git ezeket nem alakítja át.
